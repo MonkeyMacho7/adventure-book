@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="About Us — Syd & Eef's Adventure Book">
+  <div class="about-wrap">
+    <h1>About Us</h1>
+
+    <div class="about-photo">
+      <img src={`${base}/images/us.jpg`} alt="Syd and Eef" onerror="this.parentElement.style.display='none'" />
+    </div>
+
+    <p>
+      Hi! We're Eef and Syd. We've been collecting adventures together and built this little corner of the
+      internet to hold onto all of them — the views, the meals, the laughs, and the moments we want our
+      kids and family to be able to look back on someday.
+    </p>
+
+    <p>
+      Syd films and edits our trip videos. Eef handles logistics and snacks. Between the two of us,
+      we've managed to see some pretty incredible places.
+    </p>
+
+    <p>
+      This site is for us and the people we love. Browse through, watch the videos, and let us know
+      which trip is your favorite.
+    </p>
+  </div>
+</BaseLayout>

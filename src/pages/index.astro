@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+const allTrips = await getCollection('trips', ({ data }) => !data.draft);
+allTrips.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+
+const tripCount = allTrips.length;
+const countries = [...new Set(allTrips.map(t => t.data.country || t.data.location.split(',').pop()?.trim()))].length;
+---
+<BaseLayout>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">A journey together</p>
+      <h1 class="hero-title">
+        Syd &amp; <em>Eef's</em><br />Adventure Book
+      </h1>
+      <p class="hero-subtitle">
+        Every trip is a story worth keeping. Here are ours.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">{tripCount}</span>
+          <span class="stat-label">Adventures</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">{countries}</span>
+          <span class="stat-label">Destinations</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">Memories</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trips -->
+  <section class="trips-section">
+    <div class="section-head">
+      <h2 class="section-title">All Adventures</h2>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="beach">Beach</button>
+        <button class="filter-btn" data-filter="city">City</button>
+        <button class="filter-btn" data-filter="nature">Nature</button>
+        <button class="filter-btn" data-filter="international">International</button>
+        <button class="filter-btn" data-filter="road-trip">Road Trip</button>
+        <button class="filter-btn" data-filter="cruise">Cruise</button>
+      </div>
+    </div>
+
+    {tripCount === 0 ? (
+      <div style="text-align:center; padding:80px 0; color:var(--muted);">
+        <div style="font-size:3rem; margin-bottom:16px;">🗺️</div>
+        <p style="font-size:1.1rem;">Adventures coming soon — first trip pages are on the way!</p>
+      </div>
+    ) : (
+      <div class="trip-grid">
+        {allTrips.map((trip, i) => {
+          const dateObj = new Date(trip.data.date + '-01');
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          return (
+            <article
+              class="trip-card"
+              data-category={trip.data.category}
+              style={`animation-delay: ${i * 0.07}s`}
+            >
+              <a href={`${base}/trips/${trip.slug}`}>
+                <div class="card-img-wrap">
+                  {trip.data.coverImage
+                    ? <img src={`${base}${trip.data.coverImage}`} alt={trip.data.title} class="card-img" />
+                    : null
+                  }
+                  <div class="card-img-fallback">
+                    {trip.data.category === 'beach' ? '🏖️' :
+                     trip.data.category === 'city' ? '🏙️' :
+                     trip.data.category === 'nature' ? '🏔️' :
+                     trip.data.category === 'cruise' ? '🚢' :
+                     trip.data.category === 'road-trip' ? '🚗' : '✈️'}
+                  </div>
+                  <span class="card-category">{trip.data.category.replace('-', ' ')}</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="card-date">{formattedDate}</span>
+                    <span class="card-loc">📍 {trip.data.location}</span>
+                  </div>
+                  <h3 class="card-title">{trip.data.title}</h3>
+                  <p class="card-excerpt">{trip.data.excerpt}</p>
+                  <span class="card-arrow">Read more →</span>
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    )}
+  </section>
+
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import type { CollectionEntry } from 'astro:content';
+const base = import.meta.env.BASE_URL;
+
+interface Props {
+  trip: CollectionEntry<'trips'>;
+}
+const { trip } = Astro.props;
+const { title, date, location, duration, category, coverImage, highlights, videoUrl } = trip.data;
+
+// Format date nicely
+const dateObj = new Date(date + '-01');
+const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<BaseLayout title={`${title} — Syd & Eef's Adventure Book`} description={trip.data.excerpt}>
+
+  <!-- Hero -->
+  <div class="trip-hero-wrap">
+    {coverImage
+      ? <img src={`${base}${coverImage}`} alt={title} class="trip-hero-img" />
+      : <div class="card-img-fallback">🗺️</div>
+    }
+    <div class="trip-hero-overlay">
+      <div class="trip-hero-meta">
+        <span>📍 {location}</span>
+        <span>🗓 {formattedDate}</span>
+        <span>⏱ {duration}</span>
+      </div>
+      <h1 class="trip-hero-title">{title}</h1>
+    </div>
+  </div>
+
+  <article class="trip-content">
+
+    <!-- Lead excerpt -->
+    <p class="trip-lead">{trip.data.excerpt}</p>
+
+    <!-- Highlights -->
+    {highlights && highlights.length > 0 && (
+      <div class="trip-facts">
+        {highlights.map(h => (
+          <div class="fact">
+            <span>✦ {h}</span>
+          </div>
+        ))}
+      </div>
+    )}
+
+    <!-- Video -->
+    {videoUrl && (
+      <div class="video-wrap">
+        {videoUrl.includes('youtube') || videoUrl.includes('youtu.be')
+          ? <iframe
+              src={videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/')}
+              allowfullscreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          : <video controls src={`${base}${videoUrl}`} />
+        }
+      </div>
+    )}
+
+    <!-- Main content (markdown) -->
+    <div class="trip-body">
+      <slot />
+    </div>
+
+  </article>
+
+</BaseLayout>

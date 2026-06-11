@@ -1,0 +1,85 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = "Syd & Eef's Adventure Book", description = "Our travel memories, one trip at a time." } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+  <link rel="stylesheet" href={`${base}/_astro/global.css`} />
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href={base} class="nav-brand">
+        <span class="plane">✈︎</span>
+        <span>Syd &amp; Eef's Adventure Book</span>
+      </a>
+      <div class="nav-links">
+        <a href={base} class="nav-link">Trips</a>
+        <a href={`${base}/about`} class="nav-link">About Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <slot />
+
+  <footer class="site-footer">
+    <p>Made with ❤️ by Syd &amp; Eef &nbsp;·&nbsp; Our family memories, one trip at a time.</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-inner">
+      <button class="lb-close" id="lb-close">✕</button>
+      <img src="" alt="" class="lb-img" id="lb-img" />
+    </div>
+  </div>
+
+  <script>
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lbImg    = document.getElementById('lb-img') as HTMLImageElement;
+    const lbClose  = document.getElementById('lb-close');
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const img = item.querySelector('img');
+        if (img && lightbox && lbImg) {
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lightbox.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        }
+      });
+    });
+    function closeLb() {
+      lightbox?.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    lbClose?.addEventListener('click', closeLb);
+    lightbox?.addEventListener('click', e => { if (e.target === lightbox) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+    // Filter buttons
+    document.querySelectorAll<HTMLButtonElement>('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll<HTMLElement>('.trip-card').forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.category === filter) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
